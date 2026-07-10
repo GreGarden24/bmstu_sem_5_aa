@@ -1,0 +1,208 @@
+\chapter{Технологический раздел}
+
+В данном разделе будут рассмотрены средства реализации задачи, представлены листинги реализаций алгоритмов умножения матриц, а также результаты тестирования.
+
+\section{Средства реализации}
+
+Для реализации алгоритмов был выбран язык программирования $Python$ \cite{python}, он предоставляет функцию замера процессорного времени выполнения $process\_time\_ns()$ из библиотеки $time$ \cite{time}. Для построения графиков, чтобы сравнить время выполнения реализаций алгоритмов использовалась библиотека $matplotlib$ \cite{matplotlib}.
+
+Средой разработки был выбран $Visual\ Studio\ Code$, который предоставляет необходимый набор инструментов для реализации задачи на языке $Python$ \cite{vscode}.
+\section{Исходные файлы программного обеспечения}
+
+Программа состоит из следующих модудей: 
+
+\begin{enumerate}
+	\item $classic.py$ -- файл, содержащий реализацию классического алгоритма умножения матриц;
+	
+	\item $vinograd.py$ -- файл, содержащий реализацию алгоритма Винограда умножения матриц;
+	
+	\item $optimized.py$ -- файл, содержащий реализацию оптимизированного алгоритма Винограда умножения матриц;
+		
+	\item $compare\_time.py$ -- файл, содержащий функцию замера времени выполнения реализаций алгоритмов.
+\end{enumerate}
+
+ Запуск программы через терминал: $python3\ compare\_time.py$.
+
+\section{Реализации алгоритмов}
+
+В листинге \ref{alg:classic} представлена реализация классического алгоритма умножения матриц.
+
+\begin{lstlisting}[label=alg:classic, caption=Функция реализации классического алгоритма умножения матриц]
+def classic_mm(A, B):
+	C = [[0] * len(B[0]) for i in range(len(A))]
+	
+	for i in range(len(A)):
+		for j in range(len(B[0])):
+			C[i][j] = 0
+			for k in range(len(A[0])):
+				C[i][j] = C[i][j] + A[i][k] * B[k][j]
+				
+	return C
+\end{lstlisting}
+
+В листинге \ref{alg:vinograd} представлена реализация алгоритма Винограда умножения матриц.
+
+\begin{lstlisting}[label=alg:vinograd, caption=Функция реализации алгоритма Винограда умножения матриц]
+def vinograd_mm(A, B):
+	Arows = len(A)
+	Acols = len(A[0])
+	Brows = len(B)
+	Bcols = len(B[0])
+	MulH = [0] * Arows
+	MulV = [0] * Bcols
+	C = [[0] * Bcols for i in range(Arows)]
+	
+	for i in range(Arows):
+		for j in range(Acols // 2):
+			MulH[i] = MulH[i] + A[i][2 * j] * A[i][2 * j + 1]
+	
+	for i in range(Bcols):
+		for j in range(Brows // 2):
+			MulV[i] = MulV[i] + B[2 * j][i] * B[2 * j + 1][i]
+	
+	for i in range(Arows):
+		for j in range(Bcols):
+			C[i][j] = - MulH[i] - MulV[j]
+			for k in range(Acols // 2):
+				C[i][j] = C[i][j] + (A[i][2 * k] + B[2 * k + 1][j]) * (A[i][2 * k + 1] + B[2 * k][j])
+	
+	if Acols % 2 == 1:
+		for i in range(Arows):
+			for j in range(Bcols):
+				C[i][j] = C[i][j] + A[i][Acols - 1] * B[Brows - 1][j]
+	
+	return C
+\end{lstlisting}
+
+В листинге \ref{alg:optimized} представлена реализация оптимизированного алгоритма Винограда умножения матриц.
+
+\begin{lstlisting}[label=alg:optimized, caption=Функция реализации оптимизированного алгоритма Винограда умножения матриц]
+def optimized_mm(A, B):
+	Arows = len(A)
+	Acols = len(A[0])
+	Brows = len(B)
+	Bcols = len(B[0])
+	MulH = [0] * Arows
+	MulV = [0] * Bcols
+	C = [[0] * Bcols for i in range(Arows)]
+	
+	for i in range(Arows):
+		for j in range(Acols // 2):
+			MulH[i] -= A[i][j << 1] * A[i][(j << 1) + 1]
+	
+	for i in range(Bcols):
+		for j in range(Brows // 2):
+			MulV[i] -= B[j << 1][i] * B[(j << 1) + 1][i]
+	
+	flag = Acols % 2 == 1
+	for i in range(Arows):
+		for j in range(Bcols):
+			C[i][j] = MulH[i] + MulV[j]
+			for k in range(Acols // 2):
+				C[i][j] = C[i][j] + (A[i][k << 1] + B[(k << 1) + 1][j]) * (A[i][(k << 1) + 1] + B[k << 1][j])
+			
+			if flag:
+				C[i][j] = C[i][j] + A[i][Acols - 1] * B[Brows - 1][j]
+	
+	return C
+\end{lstlisting}
+
+\section{Функциональное тестирование}
+
+В таблице \ref{table:tests} приведены результаты тестирования для реализаций алгоритмов умножения матриц.
+
+\begin{table}[h!]
+	\centering
+	\caption{Тестовые данные для умножения матриц}
+	\label{table:tests}
+	\begin{tabular}{|c|c|c|}
+		\hline
+		\textbf{Матрица A} & \textbf{Матрица B} & \textbf{Ожидаемый результат} \\ \hline
+		$
+		\begin{pmatrix}
+			1 & 2 \\
+			3 & 4
+		\end{pmatrix}
+		$ &
+		$
+		\begin{pmatrix}
+			5 & 6 \\
+			7 & 8
+		\end{pmatrix}
+		$ & 
+		$
+		\begin{pmatrix}
+			19 & 22 \\
+			43 & 50
+		\end{pmatrix}
+		$ \\ \hline
+		
+		$
+		\begin{pmatrix}
+			2 & 0 & 1 \\
+			1 & 3 & 2
+		\end{pmatrix}
+		$ &
+		$
+		\begin{pmatrix}
+			1 & 2 \\
+			0 & 1 \\
+			4 & 0
+		\end{pmatrix}
+		$ & 
+		$
+		\begin{pmatrix}
+			6 & 4 \\
+			9 & 7
+		\end{pmatrix}
+		$ \\ \hline
+		
+		$
+		\begin{pmatrix}
+			1 & 4 & 7 \\
+			2 & 5 & 8 \\
+			3 & 6 & 9
+		\end{pmatrix}
+		$ &
+		$
+		\begin{pmatrix}
+			1 & 0 & 0 \\
+			0 & 1 & 0 \\
+			0 & 0 & 1
+		\end{pmatrix}
+		$ & 
+		$
+		\begin{pmatrix}
+			1 & 4 & 7 \\
+			2 & 5 & 8 \\
+			3 & 6 & 9
+		\end{pmatrix}
+		$ \\ \hline
+		
+		$
+		\begin{pmatrix}
+			2 & 1 \\
+			0 & 1
+		\end{pmatrix}
+		$ &
+		$
+		\begin{pmatrix}
+			1 & 3 \\
+			2 & 4
+		\end{pmatrix}
+		$ & 
+		$
+		\begin{pmatrix}
+			4 & 10 \\
+			2 & 4
+		\end{pmatrix}
+		$ \\ \hline
+	\end{tabular}
+\end{table}
+
+
+Все тесты пройдены успешно.
+
+\section*{Вывод}
+
+Были представлены листинги реализаций алгоритмов умножения матриц: классического, Винограда и оптимизированного Винограда. Также было проведено функциональное тестирование, в результате которого все алгоритмы прошли проверку.

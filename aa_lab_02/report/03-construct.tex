@@ -1,0 +1,237 @@
+\chapter{Конструкторский раздел}
+В данном разделе описаны требования к программному обеспечению и схемы алгоритмов умножения матриц классическим методом, методом Винограда и оптимизированным методом Винограда.
+
+\section{Требования к программному обеспечению}
+К программе предъявлены следующие требования:
+\begin{enumerate}[label=---]
+	\item входные данные -- размерности матриц $A$ и $B$ и их содержимое -- целые числа;
+
+	\item выходные данные -- матрица $C$ -- результат умножения матриц $A$ и $B$.
+\end{enumerate}
+
+\section{Разработка алгоритмов}
+
+На рисунке \ref{fig:classic_scheme} изображена схема классического алгоритма умножения матриц.
+
+\newpage
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.7]{./img/classic.pdf}
+	\end{center}
+	\caption{Схема классического алгоритма умножения матриц}
+	\label{fig:classic_scheme}
+\end{figure}
+\newpage
+
+На рисунках нижу изображены схемы алгоритма умножения матриц Винограда.
+
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.65]{./img/vinograd_1.pdf}
+	\end{center}
+	\caption{Схема алгоритма умножения матриц Винограда (часть 1)}
+	\label{fig:dam-vinograd_scheme_1}
+\end{figure}
+
+\newpage
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.7]{./img/vinograd_2.pdf}
+	\end{center}
+	\caption{Схема алгоритма умножения матриц Винограда (часть 2)}
+	\label{fig:dam-vinograd_scheme_2}
+\end{figure}
+
+\newpage
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.8]{./img/vinograd_3.pdf}
+	\end{center}
+	\caption{Схема алгоритма умножения матриц Винограда (часть 3)}
+	\label{fig:dam-vinograd_scheme_3}
+\end{figure}
+
+На рисунках ниже изображены схемы оптимизированного алгоритма умножения матриц Винограда.
+
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.65]{./img/optimized_1.pdf}
+	\end{center}
+	\caption{Схема оптимизированного алгоритма умножения матриц Винограда (часть 1)}
+	\label{fig:optimized_scheme_1}
+\end{figure}
+\newpage
+
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.7]{./img/optimized_2.pdf}
+	\end{center}
+	\caption{Схема оптимизированного алгоритма умножения матриц Винограда (часть 2)}
+	\label{fig:optimized_scheme_2}
+\end{figure}
+\newpage
+
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.8]{./img/optimized_3.pdf}
+	\end{center}
+	\caption{Схема оптимизированного алгоритма умножения матриц Винограда (часть 3)}
+	\label{fig:optimized_scheme_3}
+\end{figure}
+\newpage
+\section{Описание типов данных}
+Были выбраны следующие типы данных:
+\begin{enumerate}
+	\item размерности матриц -- тип int;
+	
+	\item содержимое матриц -- двумерный список типа int.
+\end{enumerate}
+
+\section{Модель вычислений для оценки трудоемкости алгоритмов}
+
+Для оценки трудоемкости алгоритмов будем использовать следующую модель вычислений:
+
+\begin{enumerate} \item Базовые операции, такие как арифметические и логические (см. формулу \ref{for:operations_1}), имеют трудоемкость 1: 
+	\begin{equation} \label{for:operations_1}
+		+, -, =, +=, -=, ==, !=, <, >, <=, >=, [], ++, -- 
+	\end{equation}
+
+	\item Операции умножения, деления и взятия остатка (см. формулу \ref{for:operations_2}) имеют трудоемкость 2:
+	\begin{equation} \label{for:operations_2}
+		*, /, \%, *=, /=, \%=
+	\end{equation}
+	
+	\item Трудоемкость условного оператора определяется как сумма трудоемкости условия и одной из ветвей выполнения, в зависимости от того, выполняется условие или нет:
+	\begin{equation}
+		f_{if} = f_{\text{условия}} + 
+		\begin{cases}
+			f_T, & \text{если условие выполнено}, \\
+			f_F, & \text{иначе}.
+		\end{cases}
+	\end{equation}
+	
+	\item Трудоемкость цикла вычисляется как:
+	\begin{equation}
+		f_{for} = f_{\text{инициализации}} + f_{\text{условия}} + N \cdot (f_{\text{тело}} + f_{\text{инкремент}} + f_{\text{условия}})
+	\end{equation}
+	
+	\item Трудоемкость передачи параметров в функции и возврата из функции примем за 0.
+\end{enumerate}
+
+\section{Трудоемкость алгоритмов}
+
+Для всех последующих вычислений будем считать, что размерность матрицы $A$ составляет $n \times k$, а матрицы $B$ -- $k \times m$.
+
+\subsection{Классический алгоритм умножения матриц}
+
+Трудоемкость классического алгоритма складывается из трудоемкости трех вложенных циклов:
+
+\begin{itemize} \item Внешний цикл по $i \in [1, n]$, который можно выразить формулой: 
+	
+	\begin{equation}
+		f_i = 2 + n \cdot (2 + f_j) 
+	\end{equation}
+	
+	\item Цикл по $j \in [1, m]$, который имеет вид:
+	
+	\begin{equation}
+		f_j = 2 + m \cdot (2 + f_k)
+	\end{equation}
+	
+	\item Внутренний цикл по $k \in [1, k]$, который представляет собой вычисление скалярного произведения векторов:
+	\begin{equation}
+		f_k = 2 + 14k
+	\end{equation}
+\end{itemize}
+
+Итоговая трудоемкость классического алгоритма умножения матриц представляется как: 
+\begin{equation}
+	f_{\text{классический}} = 2 + n \cdot (4 + m \cdot (4 + 14k)) \approx 14nmk = O(N^3) 
+\end{equation}
+
+\subsection{Алгоритм Винограда}
+
+Трудоемкость алгоритма Винограда состоит из нескольких ключевых частей:
+
+\begin{itemize} 
+	
+	\item Инициализация массивов промежуточных значений $MulH$ и $MulV$: 
+	\begin{equation}
+		f_{\text{иниц}} = n + m 
+	\end{equation}
+
+	\item Заполнение массива $MulH$:
+	\begin{equation}
+		f_{MulH} = 2 + n \cdot \left(2 + 4 + \frac{k}{2} \cdot (4 + 15)\right)
+	\end{equation}
+	
+	\item Заполнение массива $MulV$ (факторы столбцов):
+	\begin{equation}
+		f_{MulV} = 2 + m \cdot \left(2 + 4 + \frac{k}{2} \cdot (4 + 15)\right)
+	\end{equation}
+	
+	\item Цикл по элементам матрицы для четных размеров:
+	\begin{equation}
+		f_{\text{чет}} = 2 + n \cdot \left(2 + 2 + m \cdot \left(2 + 7 + 4 + \frac{k}{2} \cdot (4 + 6 + 22)\right)\right)
+	\end{equation}
+	
+	\item Цикл для обработки случаев с нечетным размером матрицы:
+	\begin{equation}
+		f_{\text{нечет}} = 3 +
+		\begin{cases}
+			0, & \text{если размер матрицы четный}, \\
+			2 + n \cdot \left(2 + 2 + m \cdot (2 + 13)\right), & \text{иначе}.
+		\end{cases}
+	\end{equation}
+\end{itemize}
+
+Суммарная трудоемкость алгоритма Винограда рассчитывается по формуле: 
+\begin{equation} 
+	f_{\text{Виноград}} = f_{\text{иниц}} + f_{MulH} + f_{MulV} + f_{\text{чет}} + f_{\text{нечет}} \approx 16nmk = O(N^3) 
+\end{equation}
+
+Трудоемкость алгоритма Винограда как в лучшем, так и в худшем случае составляет $O(N^3)$.
+
+\subsection{Оптимизированный алгоритм Винограда}
+
+Трудоемкость оптимизированного алгоритма Винограда состоит из нескольких ключевых частей:
+
+\begin{itemize} 
+	
+	\item Инициализация массивов промежуточных значений $MulH$ и $MulV$: 
+	\begin{equation}
+		f_{\text{иниц}} = n + m 
+	\end{equation}
+	
+	\item Заполнение массива $MulH$:
+	\begin{equation}
+		f_{MulH} = 2 + n \cdot \left(2 + 4 + \frac{k}{2} \cdot (4 + 11)\right)
+	\end{equation}
+	
+	\item Заполнение массива $MulV$ (факторы столбцов):
+	\begin{equation}
+		f_{MulV} = 2 + m \cdot \left(2 + 4 + \frac{k}{2} \cdot (4 + 11)\right)
+	\end{equation}
+	
+	\item Объединенный цикл по элементам матрицы :
+	\begin{equation}
+		\begin{aligned}
+		f_{\text{цикл}} = 3 + 2 + n \cdot \left(2 + 2 + m \cdot \left(2 + 6 + 4 + \frac{k}{2} \cdot (4 + 6 + 18)\right)\right) + 1 + \\
+			\begin{cases}
+				0, & \text{если размер матрицы четный}, \\
+				2 + n \cdot \left(2 + 2 + m \cdot (2 + 13)\right), & \text{иначе}.
+			\end{cases}
+		\end{aligned}
+	\end{equation}
+
+\end{itemize}
+
+Суммарная трудоемкость оптимизированного алгоритма Винограда рассчитывается по формуле: 
+\begin{equation} 
+	f_{\text{Оптимизированный}} = f_{\text{иниц}} + f_{MulH} + f_{MulV} + f_{\text{цикл}} \approx 14nmk = O(N^3) 
+\end{equation}
+
+
+\section*{Вывод}
+
+В данном разделе были разработаны и описаны алгоритмы умножения матриц, описана модель вычислений для оценки трудоемкости алгоритмов и определены требования к программному обеспечению. Вследствие проведенных вычислений трудоемкости алгоритмов было выяснено, что оптимизированный алгоритм Винограда имеет близкую к равной трудоемкости с классическим алгоритмом, а алгоритм Винограда показал худший показатель трудоемкости. 

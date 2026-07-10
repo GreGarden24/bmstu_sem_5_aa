@@ -1,0 +1,54 @@
+\chapter{Конструкторский раздел}
+В данном разделе описаны требования к программному обеспечению и схемы алгоритмов решения задачи коммивояжера.
+
+\section{Требования к программному~обеспечению}
+К программе предъявлены следующие требования:
+\begin{enumerate}[label=---]
+	\item входные данные -- массив связности $A$, заполненный целыми числами, где элемент матрицы $A(i, j)$ равен длине пути из вершины $i$ в вершину $j$; значения коэффициентов $\alpha$, $\beta$ и $p$; максимальная длина маршрута;
+
+	\item выходные данные -- самый короткий маршрут и его длина.
+\end{enumerate}
+
+\section{Разработка алгоритмов}
+
+На рисунке~\ref{fig:linear_find} изображена схема алгоритма полного перебора.
+
+\newpage
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.65]{./img/casual.drawio.pdf}
+	\end{center}
+	\caption{Схема алгоритма полного перебора}
+	\label{fig:linear_find}
+\end{figure}
+\newpage
+
+На рисунках~\ref{fig:ant_alg_1},~\ref{fig:ant_alg_2} и~\ref{fig:ant_alg_3} изображена схема муравьиного алгоритма.
+
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.7]{./img/ant_alg_1.drawio.pdf}
+	\end{center}
+	\caption{Схема 1 муравьиного алгоритма}
+	\label{fig:ant_alg_1}
+\end{figure}
+\newpage
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.75]{./img/ant_alg_2.drawio.pdf}
+	\end{center}
+	\caption{Схема 2 муравьиного алгоритма}
+	\label{fig:ant_alg_2}
+\end{figure}
+\newpage
+\begin{figure}[ht!]
+	\begin{center}
+		\includegraphics[scale=0.7]{./img/ant_alg_3.drawio.pdf}
+	\end{center}
+	\caption{Схема 3 муравьиного алгоритма}
+	\label{fig:ant_alg_3}
+\end{figure}
+
+\section*{Вывод}
+
+В данном разделе были разработаны и описаны алгоритмы решения задачи коммивояжера. Также были описаны требования к программному обеспечению.

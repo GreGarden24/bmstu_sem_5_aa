@@ -1,0 +1,183 @@
+\chapter{Технологический раздел}
+
+В данном разделе будут рассмотрены средства реализации задачи, представлены листинги реализаций алгоритмов нахождения редакционного расстояния Левенштейна и Дамерау -- Левенштейна, а также результаты тестирования.
+
+\section{Средства реализации}
+
+Для реализации алгоритмов был выбран язык программирования $Python$ \cite{python}. Для построения графиков, чтобы сравнить время выполнения реализаций алгоритмов использовалась библиотека $matplotlib$ \cite{matplotlib}.
+
+Средой разработки был выбран $Visual\ Studio\ Code$, который предоставляет необходимый набор инструментов для реализации задачи на языке $Python$ \cite{vscode}.
+\section{Исходные файлы программного обеспечения}
+
+Программа состоит из следующих модудей: 
+
+\begin{enumerate}
+	\item $main.py$ -- главный файл, в которой находится головная функция $main()$. Содержит пользовательский интерфейс и реализует взаимодействие с пользователем;
+	
+	\item $algorithms.py$ -- файл, содержащий реализации алгоритмов нахождения редакционного расстояния;
+		
+	\item $compare\_time.py$ -- файл, содержащий функции замеряющие время выполнения реализаций алгоритмов.
+\end{enumerate}
+
+ Запуск программы через терминал: $python3\text{ }main.py$.
+
+\section{Реализации алгоритмов}
+
+В листинге \ref{alg:lev_cas} представлена реализация итерационного алгоритма нахождения расстояния Левенштейна.
+
+\begin{lstlisting}[label=alg:lev_cas, caption=Функция реализации итерационного алгоритма нахождения расстояния Левенштейна]
+def Levenshtein_dist(str_1, str_2):
+	len_1 = len(str_1)
+	len_2 = len(str_2)
+	
+	A = [[i + j for j in range(len_2 + 1)] 
+				for i in range(len_1 + 1)]
+	
+	for i in range(1, len_1 + 1):
+		for j in range(1, len_2 + 1):
+		
+			A[i][j] = min(A[i - 1][j] + 1,
+						  A[i][j - 1] + 1,
+						  A[i - 1][j - 1] + 
+						  (0 if str_1[i - 1] == str_2[j - 1] else 1))
+	
+	return A[-1][-1]
+\end{lstlisting}
+\newpage
+
+В листинге \ref{alg:dam-lev_cas} представлена реализация итерационного алгоритма нахождения расстояния Дамерау -- Левенштейна.
+
+\begin{lstlisting}[label=alg:dam-lev_cas, caption=Функция реализации итерационного алгоритма нахождения расстояния Дамерау -- Левенштейна]
+def Damerau_Levenshtein_dist(str_1, str_2):
+	len_1 = len(str_1)
+	len_2 = len(str_2)
+	
+	A = [[i + j for j in range(len_2 + 1)] 
+				for i in range(len_1 + 1)]
+	
+	for i in range(1, len_1 + 1):
+		for j in range(1, len_2 + 1):
+		
+			A[i][j] = min(A[i - 1][j] + 1,
+						  A[i][j - 1] + 1,
+						  A[i - 1][j - 1] + 
+						  (0 if str_1[i - 1] == str_2[j - 1] else 1))
+						
+			if (i > 1 and j > 1) \
+				and (str_1[i - 1] == str_2[j -2 ]) \
+				and (str_1[i - 2] == str_2[j - 1]):
+			
+				A[i][j] = min(A[i][j], 
+							  A[i - 2][j - 2] + 1)
+	
+	return A[-1][-1]
+\end{lstlisting}
+\newpage
+
+В листинге \ref{alg:dam-lev_rec} представлена реализация рекурсивного алгоритма нахождения расстояния Дамерау -- Левенштейна.
+
+\begin{lstlisting}[label=alg:dam-lev_rec, caption=Функция реализации рекурсивного алгоритма нахождения расстояния Дамерау -- Левенштейна]
+def Damerau_Levenshtein_dist_recurs(str_1, str_2):
+	len_1 = len(str_1)
+	len_2 = len(str_2)
+	
+	if len_1 == 0 or len_2 == 0:
+		return abs(len_1 - len_2)
+	
+	result = min(Damerau_Levenshtein_dist_recurs(str_1, str_2[:-1]) + 1,
+				 Damerau_Levenshtein_dist_recurs(str_1[:-1], str_2) + 1,
+				 Damerau_Levenshtein_dist_recurs(str_1[:-1], str_2[:-1]) + 
+				 (0 if str_1[-1] == str_2[-1] else 1))
+	
+	if (len_1 > 1 and len_2 > 1) \
+		and (str_1[-1] == str_2[-2]) \
+		and (str_1[-2] == str_2[-1]):
+	
+		return min(Damerau_Levenshtein_dist_recurs(str_1[:-2], str_2[:-2]) + 1, result)
+	
+	return result
+\end{lstlisting}
+
+В листинге \ref{alg:dam-lev_rec_cache} представлена реализация рекурсивного алгоритма с кэшированием нахождения расстояния Дамерау -- Левенштейна.
+
+\begin{lstlisting}[label=alg:dam-lev_rec_cache, caption=Функция реализации рекурсивного алгоритма с кэшированием нахождения расстояния Дамерау -- Левенштейна]
+def Damerau_Levenshtein_dist_recurs_cache(str_1 , str_2):
+	def recursive_part(str_1, str_2, A):
+		len_1 = len(str_1)
+		len_2 = len(str_2)
+		
+		if len_1 == 0 or len_2 == 0:
+			A[len_1][len_2] = max(len_1, len_2)
+		else:
+			if A[len_1][len_2 - 1] == -1:
+				recursive_part(str_1, str_2[:-1], A)
+			
+			if A[len_1 - 1][len_2] == -1:
+				recursive_part(str_1[:-1], str_2, A)
+			
+			if A[len_1 - 1][len_2 - 1] == -1:
+				recursive_part(str_1[:-1], str_2[:-1], A)
+			
+			A[len_1][len_2] = min(A[len_1][len_2 - 1] + 1,
+								  A[len_1 - 1][len_2] + 1,
+								  A[len_1 - 1][len_2 - 1] + 
+								  (0 if str_1[-1] == str_2[-1] else 1))
+			
+			if (len_1 > 1 and len_2 > 1) \
+				and (str_1[-1] == str_2[-2]) \
+				and (str_1[-2] == str_2[-1]):
+				
+			A[len_1][len_2] = min(A[len_1][len_2], 
+								  A[len_1 - 2][len_2 - 2] + 1)
+		return        
+	
+	len_1 = len(str_1)
+	len_2 = len(str_2)
+	A = [[-1 for j in range(len_2 + 1)] 
+			 for i in range(len_1 + 1)]
+	recursive_part(str_1, str_2, A)
+	return A[-1][-1]
+\end{lstlisting}
+\newpage
+
+\section{Функциональное тестирование}
+
+В таблице \ref{table:tests} приведены результаты тестирования для реализаций алгоритмов вычисления редакционных расстояний. В таблице обозначения 
+
+\begin{table}[ht!]
+	\begin{center}
+			\caption{\label{table:tests} Функциональные тесты}
+			\begin{tabular}{|c|c|c|c|c|c|c|}
+				\hline
+				&\multicolumn{2}{c|}{Входные данные}& \multicolumn{4}{c|}{Выходные данные} \\
+				\hline
+				№&Строка 1&Строка 2&Л&Д-Л&Д-Л Р&Д-Л РК \\
+				\hline
+				1&"Пустая строка"&"Пустая строка"&0&0&0&0\\
+				\hline
+				2&Hello&Hello&0&0&0&0 \\
+				\hline
+				3&aple&appple&2&2&2&2 \\
+				\hline
+				4&привет&пирвкт&3&2&2&2 \\
+				\hline
+				5&JuiCe&juice&2&2&2&2 \\
+				\hline
+				6&дорога&дороаг&2&1&1&1 \\
+				\hline
+				7&пшница&пешница&1&1&1&1 \\
+				\hline
+				8&вал&лава&3&3&3&3 \\
+				\hline
+				9&"Пустая строка"&Timings&7&7&7&7 \\
+				\hline
+				10&algoS&algSa&2&2&2&2 \\
+				\hline
+			\end{tabular}
+	\end{center}
+\end{table}
+Все тесты пройдены успешно.
+
+\section*{Вывод}
+
+Были представлены листинги реализаций алгоритмов поиска редакционных расстояний Левенштейна и Дамерау -- Левенштейна как итерационно, так и рекурсивно. Также было проведено функциональное тестирование.

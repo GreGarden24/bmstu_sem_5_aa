@@ -1,0 +1,180 @@
+\chapter{Технологический раздел}
+
+В данном разделе будут рассмотрены средства реализации задачи, представлены листинги реализаций алгоритмов решения задачи коммивояжера, а также результаты тестирования.
+
+\section{Средства реализации}
+
+Для реализации алгоритмов был выбран язык программирования $Python$~\cite{python}. Для построения графиков, чтобы сравнить трудоемкость реализаций алгоритмов, использовалась библиотека $matplotlib$~\cite{matplotlib}.
+
+Средой разработки был выбран $Visual\ Studio\ Code$, который предоставляет необходимый набор инструментов для реализации задачи на языке $Python$~\cite{vscode}.
+
+\section{Исходные файлы программного~обеспечения}
+
+Программа состоит из следующих модулей: 
+
+\begin{enumerate}
+	\item $casual\_alg.py$ -- файл, содержащий реализацию алгоритма полного перебора;
+	
+	\item $ant\_alg.py$ -- файл, содержащий реализацию муравьиного алгоритма;
+
+	\item $matrix\_gen.py$ -- файл, содержащий функции генерации случайной матрицы смежности;
+
+	\item $matrix\_io.py$ -- файл, содержащий функции ввода-вывод матриц;
+	
+	\item $time\_research.py$ -- файл, содержащий функцию замера времен и выполнения реализаций алгоритмов;
+	
+	\item $parametrisation.py$ -- файл, содержащий функцию параметризации муравьиного алгоритма.
+	
+\end{enumerate}
+
+Запуск программы через терминал: $python3\ time\_research.py$.
+
+\section{Реализации алгоритмов}
+
+В листинге~\ref{alg:linear} представлена реализация алгоритма полного перебора.
+
+\begin{lstlisting}[label=alg:linear, caption=Функция реализации алгоритма полного перебора, captionpos=b]
+def tsp_casual(matrix):
+	n = len(matrix)
+	vertices = range(n)
+	min_cost = float('inf')
+	best_route = None
+	
+	for route in permutations(vertices):
+		cost = 0
+	
+		for i in range(n - 1):
+			cost += matrix[route[i]][route[i + 1]]
+		
+		if cost < min_cost:
+			min_cost = cost
+			best_route = route
+	
+	return min_cost, list(best_route)
+
+\end{lstlisting}
+
+В листинге~\ref{alg:binary} представлена реализация муравьиного алгоритма.
+
+\begin{lstlisting}[label=alg:binary, caption=Функция реализации муравьиного алгоритма, captionpos=b]
+def tsp_ant_colony(matrix, days, alpha, beta, evaporation_rate, max_cost, pheromone_min = 0.01):
+	num_cities = len(matrix)
+	if num_cities == 1:
+	return [0], matrix[0][0]
+	
+	pheromone = [[1] * num_cities for _ in range(num_cities)]
+	min_cost = float('inf')
+	best_route = None
+	q = sum(sum(matrix[i]) for i in range(num_cities)) / (num_cities * (num_cities - 1))
+	
+	def choose_next_city(cur_city, visited):
+		probs = [0] * num_cities
+		for i in range(num_cities):
+			if i not in visited:
+				probs[i] = (1 / matrix[cur_city][i]) ** alpha * pheromone[cur_city][i] ** beta
+		
+		psum = sum(probs)
+		for i in range(num_cities):
+			probs[i] /= psum
+		
+		next_city = choices([i for i in range(num_cities)], weights=probs)[0]
+		
+		return next_city
+	
+	def pheromone_update(routes, costs):
+		for i in range(num_cities):
+			for j in range(num_cities):
+				d = 0
+				
+				for k in range(num_cities):
+					if costs[k] <= max_cost:
+						if routes[k].index(i) == routes[k].index(j) - 1:
+							d += q / costs[k]
+				
+				new_pheromone = pheromone[i][j] * (1 - evaporation_rate) + d
+				pheromone[i][j] = max(new_pheromone, pheromone_min)
+	
+	for _ in range(days):
+		routes = []
+		costs = []
+		
+		for i in range(num_cities):
+			cur_city = i
+			visited = [cur_city]
+			route = [cur_city]
+			cost = 0
+			
+			while len(visited) < num_cities:
+				next_city = choose_next_city(cur_city, visited)
+				visited.append(next_city)
+				route.append(next_city)
+				cost += matrix[cur_city][next_city]
+				cur_city = next_city
+				if cost > max_cost:
+					break
+			
+			routes.append(route)
+			costs.append(cost)
+			
+		for i, cost in enumerate(costs):
+			if len(routes[i]) == num_cities and cost < min_cost:
+				min_cost = cost
+				best_route = routes[i]
+		pheromone_update(routes, costs)
+	
+	return best_route, min_cost
+\end{lstlisting}
+
+\section{Функциональное тестирование}
+
+В таблице~\ref{table:tests} приведены результаты тестирования для реализаций муравьиного алгоритма. Эталонным значением для определения правильности работы программы является решение задачи алгоритмом полного перебора.
+\newpage
+\begin{table}[ht]
+	\centering
+	\caption{Тестовые данные для алгоритмов решения задачи коммивояжера}
+	\label{table:tests}
+	\begin{tabular}{|c|c|c|}
+		\hline
+		\textbf{Матрица смежности} & \textbf{Полный перебор} & \textbf{Муравьиный алгоритм} \\ \hline
+		
+		$
+		\begin{pmatrix}
+			0 & 7 & 2 \\
+			5 & 0 & 2 \\
+			10 & 6 & 0
+		\end{pmatrix}
+		$ &
+		$[1, 0, 2], 7$ &
+		$[1, 0, 2], 7$ \\ \hline
+		
+		$
+		\begin{pmatrix}
+			0 & 10 & 26 & 19 \\
+			11 & 0 & 17 & 13 \\
+			22 & 16 & 0 & 23 \\
+			13 & 21 & 21 & 0
+		\end{pmatrix}
+		$ &
+		$[3, 0, 1, 2], 40$ &
+		$[3, 0, 1, 2], 40$ \\ \hline
+		
+		$
+		\begin{pmatrix}
+			0 & 10 & 19 & 21 & 28 \\
+			12 & 0 & 30 & 27 & 22 \\
+			29 & 23 & 0 & 18 & 28 \\
+			20 & 10 & 22 & 0 & 15 \\
+			17 & 21 & 18 & 24 & 0
+		\end{pmatrix}
+		$ &
+		$[4, 2, 3, 1, 0], 58$ &
+		$[4, 2, 3, 1, 0], 58$ \\ \hline
+		
+	\end{tabular}
+\end{table}
+
+Все тесты пройдены успешно.
+
+\section*{Вывод}
+
+Были представлены листинги реализаций алгоритмов решения задачи коммивояжера. Также было проведено функциональное тестирование, в результате которого все алгоритмы прошли проверку.
